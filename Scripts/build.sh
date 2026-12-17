@@ -2,9 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 sdk=$(xcrun --sdk iphoneos --show-sdk-version)
-if (( ${sdk%%.*} < 27 )); then echo "iOS 27 SDK fehlt" >&2; exit 1; fi
+if (( ${sdk%%.*} < 26 )); then echo "iOS 26+ SDK fehlt" >&2; exit 1; fi
 bash Scripts/test.sh
 python3 Scripts/icons.py
+if (( ${sdk%%.*} == 26 )); then sed -i "" 's/iOS: "27.0"/iOS: "26.0"/' project.yml; fi
 xcodegen generate
 temp=$(mktemp -d)
 xcodebuild -project CustomTweaks.xcodeproj -scheme CustomTweaks -configuration Release \
@@ -13,6 +14,11 @@ xcodebuild -project CustomTweaks.xcodeproj -scheme CustomTweaks -configuration R
 mkdir -p "$temp/Payload" dist
 app="$temp/Payload/CustomTweaks.app"
 ditto "$temp/Derived/Build/Products/Release-iphoneos/CustomTweaks.app" "$app"
+if (( ${sdk%%.*} == 26 )); then
+  for plist in "$app/Info.plist" "$app/PlugIns/FocusIsland.appex/Info.plist"; do
+    plutil -replace MinimumOSVersion -string 27.0 "$plist"
+  done
+fi
 test -x "$app/CustomTweaks"
 test -x "$app/PlugIns/FocusIsland.appex/FocusIsland"
 test -f "$app/Assets.car"

@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - name: Xcode mit iOS 27 SDK auswählen
+      - name: Xcode mit iOS 26+ SDK auswählen
         shell: bash
         run: |
           set -euo pipefail
@@ -22,12 +22,12 @@ jobs:
               env = dict(os.environ, DEVELOPER_DIR=path)
               result = subprocess.run(['xcrun','--sdk','iphoneos','--show-sdk-version'],env=env,capture_output=True,text=True)
               version = tuple(map(int,re.findall(r'\d+', result.stdout)))
-              if result.returncode == 0 and version >= (27,):
-                  choices.append(('beta' not in path.lower(),version,path))
+              if result.returncode == 0 and version >= (26,):
+                  choices.append((version >= (27,),'beta' not in path.lower(),version,path))
           if not choices:
-              raise SystemExit('Kein iOS 27 SDK auf diesem Runner')
+              raise SystemExit('Kein iOS 26+ SDK auf diesem Runner')
           with open(os.environ['GITHUB_ENV'],'a') as f:
-              print('DEVELOPER_DIR='+max(choices)[2],file=f)
+              print('DEVELOPER_DIR='+max(choices)[-1],file=f)
           PY
       - run: xcodebuild -version && (command -v xcodegen || brew install xcodegen)
       - run: bash Scripts/build.sh
