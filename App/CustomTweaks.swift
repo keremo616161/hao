@@ -74,7 +74,7 @@ struct Dashboard: View {
 
     var hero: some View {
         ZStack(alignment: .bottomLeading) {
-            if s.active(.wallpaper) { art } else { Color.indigo.gradient }
+            if s.active(.wallpaper) { art } else { Rectangle().fill(Color.indigo.gradient) }
             Label(s.profile.name, systemImage: s.palette.symbol)
                 .font(.headline).padding().glassEffect(.regular).padding()
         }
